@@ -102,6 +102,26 @@ jobs:
               }
             }
 
+            if (targetBranch === 'development') {
+              const sectionMatch = body.match(
+                /[-*]\s*\[x\]\s*No Sonar\/Lint issues([\s\S]*?)(?:\n##\s|$)/i
+              );
+              const section = sectionMatch ? sectionMatch[1] : '';
+
+              const hasScreenshot =
+                /!\[[^\]]*]\(\s*https?:\/\/[^)\s]+/i.test(section) ||
+                /<img\b[^>]*\bsrc\s*=\s*["']https?:\/\//i.test(section) ||
+                /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+              console.log(
+                `Checking "Sonar/Lint screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+              );
+
+              if (sectionMatch && !hasScreenshot) {
+                missing.push('Sonar/Lint screenshot');
+              }
+            }
+
             if (missing.length > 0) {
 
               console.log('Missing Items:');
