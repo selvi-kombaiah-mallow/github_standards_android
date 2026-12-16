@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
                 Log.d("Test","Release log10")
                 Log.d("Test","Release log11")
                 Log.d("Test","Release log12")
+                Log.d("Test","Release log13")
             }
         }
     }
