@@ -17,10 +17,7 @@ Describe the changes made.
 - [ ] Unit tests passed
 - [ ] Code reviewed by self
 - [ ] No hardcoded credentials
-- [ ] No Sonar/Lint issues
-
-  Sonar/Lint screenshot (required when the box above is checked). Drag and drop the image here:
-
+- [ ] No Sonar/Lint issues<br>Sonar/Lint screenshot (required when the box above is checked). Drag and drop the image here:
 - [ ] Screenshots attached (if UI changes)
 
 ## Testing Details
