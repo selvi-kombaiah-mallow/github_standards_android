@@ -1,0 +1,205 @@
+name: PR Checklist Validation
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate PR Checklist
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || '';
+            const targetBranch = context.payload.pull_request.base.ref;
+
+            console.log('====================================');
+            console.log(`Target Branch: ${targetBranch}`);
+            console.log('====================================');
+            console.log('PR Body:');
+            console.log(body);
+            console.log('====================================');
+
+            let requiredChecks = [];
+
+            // Main Branch Validation
+            if (targetBranch === 'main') {
+
+              requiredChecks = [
+                'QA approval received',
+                'UAT approval received',
+                'Business approval received',
+                'Release notes updated',
+                'Production deployment plan verified',
+                'Rollback plan documented',
+                'Monitoring plan verified',
+                'Security review completed',
+                'I confirm this release is production ready'
+              ];
+
+            // Development Branch Validation
+            } else if (targetBranch === 'development') {
+
+              requiredChecks = [
+                'Build successful',
+                'Unit tests passed',
+                'Code reviewed by self',
+                'No hardcoded credentials',
+                'No Sonar/Lint issues',
+                'No impact to existing features',
+                'Backward compatibility verified'
+              ];
+
+            // Release Branch Validation
+            } else if (targetBranch.startsWith('release/')) {
+
+              requiredChecks = [
+                'Build successful',
+                'Unit tests passed',
+                'Integration testing completed',
+                'Regression testing completed',
+                'QA signoff received',
+                'No critical/open defects',
+                'Release version updated',
+                'Configuration verified',
+                'Database changes reviewed',
+                'Rollback strategy verified',
+                'Third-party library license check completed on staging, including indirect dependencies',
+                'No open license issue blocks release branch merge',
+                'Summary by severity reviewed by the lead'
+              ];
+            }
+
+            console.log('Required Checks:');
+            console.log(requiredChecks);
+
+            const missing = [];
+
+            for (const item of requiredChecks) {
+
+              const escapedItem = item.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+              );
+
+              const regex = new RegExp(
+                `[-*]\\s*\\[x\\]\\s*${escapedItem}`,
+                'i'
+              );
+
+              const isChecked = regex.test(body);
+
+              console.log(
+                `Checking "${item}" => ${isChecked}`
+              );
+
+              if (!isChecked) {
+                missing.push(item);
+              }
+            }
+
+            if (targetBranch === 'development') {
+              const sectionMatch = body.match(
+                /[-*]\s*\[x\]\s*No Sonar\/Lint issues([\s\S]*?)(?:\n#{2,3}\s|$)/i
+              );
+              const section = sectionMatch ? sectionMatch[1] : '';
+
+              const hasScreenshot =
+                /!\[[^\]]*]\(\s*https?:\/\/[^)\s]+/i.test(section) ||
+                /<img\b[^>]*\bsrc\s*=\s*["']https?:\/\//i.test(section) ||
+                /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+              console.log(
+                `Checking "Sonar/Lint screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+              );
+
+              if (sectionMatch && !hasScreenshot) {
+                missing.push('Sonar/Lint screenshot');
+              }
+            }
+
+            // Development PR: confirm either that no third-party library changed,
+            // or that the license was checked for the changed libraries.
+            // When libraries changed, one library check summary screenshot is mandatory.
+            if (targetBranch === 'development') {
+              const noLibraryChange = /[-*]\s*\[x\]\s*No third-party library change in this PR/i.test(body);
+              const libraryChecked = /[-*]\s*\[x\]\s*Third-party library license checked for each changed library/i.test(body);
+
+              console.log(`Checking "No third-party library change in this PR" => ${noLibraryChange}`);
+              console.log(`Checking "Third-party library license checked for each changed library" => ${libraryChecked}`);
+
+              if (!noLibraryChange && !libraryChecked) {
+                missing.push(
+                  'No third-party library change in this PR, or Third-party library license checked for each changed library'
+                );
+              }
+
+              if (libraryChecked && !noLibraryChange) {
+                const sectionMatch = body.match(
+                  /Library check summary screenshot:\s*([\s\S]*?)(?=\n\s*[-*]\s*\[[ xX]\]|\n#{1,6}\s|$)/i
+                );
+                const section = sectionMatch
+                  ? sectionMatch[1].replace(/<!--[\s\S]*?-->/g, '')
+                  : '';
+
+                const hasScreenshot =
+                  /!\[[^\]]*]\(\s*(?:https?:\/\/|\/)[^)\s]+/i.test(section) ||
+                  /<img\b[^>]*\bsrc\s*=\s*["'][^"']+/i.test(section) ||
+                  /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+                console.log(
+                  `Checking "Library check summary screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+                );
+
+                if (!sectionMatch || !hasScreenshot) {
+                  missing.push('Library check summary screenshot');
+                }
+              }
+            }
+
+            // release/*: the Summary by severity screenshot itself is mandatory.
+            // The attachment is checked under "Summary by severity screenshot:".
+            if (targetBranch.startsWith('release/')) {
+              const sectionMatch = body.match(
+                /Summary by severity screenshot:\s*([\s\S]*?)(?=\n\s*[-*]\s*\[[ xX]\]|\n#{1,6}\s|$)/i
+              );
+              const section = sectionMatch
+                ? sectionMatch[1].replace(/<!--[\s\S]*?-->/g, '')
+                : '';
+
+              const hasScreenshot =
+                /!\[[^\]]*]\(\s*(?:https?:\/\/|\/)[^)\s]+/i.test(section) ||
+                /<img\b[^>]*\bsrc\s*=\s*["'][^"']+/i.test(section) ||
+                /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+              console.log(
+                `Checking "Summary by severity screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+              );
+
+              if (!sectionMatch || !hasScreenshot) {
+                missing.push('Summary by severity screenshot');
+              }
+            }
+
+            if (missing.length > 0) {
+
+              console.log('Missing Items:');
+              console.log(missing);
+
+              core.setFailed(
+                `Missing checklist items: ${missing.join(', ')}`
+              );
+
+            } else {
+
+              console.log(
+                '✅ All mandatory checklist items completed.'
+              );
+            }

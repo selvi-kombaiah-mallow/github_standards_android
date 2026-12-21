@@ -1,29 +1,33 @@
-# Release PR Checklist
+# Development PR Checklist
 
-## Release Summary
+## Change Summary
 
-Describe features/fixes included in this release.
+Describe the changes made.
+
+## Type of Change
+
+- [ ] Feature
+- [ ] Bug Fix
+- [ ] Refactoring
+- [ ] Documentation
 
 ## Validation Checklist
 
 - [ ] Build successful
 - [ ] Unit tests passed
-- [ ] Integration testing completed
-- [ ] Regression testing completed
-- [ ] QA signoff received
-- [ ] No critical/open defects
-- [ ] Release version updated
+- [ ] Code reviewed by self
+- [ ] No hardcoded credentials
+- [ ] No Sonar/Lint issues
 
-## Deployment Readiness
+  Sonar/Lint screenshot (required when the box above is checked). Drag and drop the image here:
 
-- [ ] Configuration verified
-- [ ] Database changes reviewed
-- [ ] Rollback strategy verified
+- [ ] Screenshots attached (if UI changes)
 
-## Risk Assessment
+## Testing Details
 
-- [ ] Low
-- [ ] Medium
-- [ ] High
+Describe testing performed.
 
-Risk Description:
+## Impact Assessment
+
+- [ ] No impact to existing features
+- [ ] Backward compatibility verified
