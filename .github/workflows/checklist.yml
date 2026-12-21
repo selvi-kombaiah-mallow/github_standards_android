@@ -70,7 +70,10 @@ jobs:
                 'Release version updated',
                 'Configuration verified',
                 'Database changes reviewed',
-                'Rollback strategy verified'
+                'Rollback strategy verified',
+                'Third-party library license check completed on staging, including indirect dependencies',
+                'No open license issue blocks release branch merge',
+                'Summary by severity reviewed by the lead'
               ];
             }
 
@@ -104,7 +107,7 @@ jobs:
 
             if (targetBranch === 'development') {
               const sectionMatch = body.match(
-                /[-*]\s*\[x\]\s*No Sonar\/Lint issues([\s\S]*?)(?:\n##\s|$)/i
+                /[-*]\s*\[x\]\s*No Sonar\/Lint issues([\s\S]*?)(?:\n#{2,3}\s|$)/i
               );
               const section = sectionMatch ? sectionMatch[1] : '';
 
@@ -119,6 +122,69 @@ jobs:
 
               if (sectionMatch && !hasScreenshot) {
                 missing.push('Sonar/Lint screenshot');
+              }
+            }
+
+            // Development PR: confirm either that no third-party library changed,
+            // or that the license was checked for the changed libraries.
+            // When libraries changed, one library check summary screenshot is mandatory.
+            if (targetBranch === 'development') {
+              const noLibraryChange = /[-*]\s*\[x\]\s*No third-party library change in this PR/i.test(body);
+              const libraryChecked = /[-*]\s*\[x\]\s*Third-party library license checked for each changed library/i.test(body);
+
+              console.log(`Checking "No third-party library change in this PR" => ${noLibraryChange}`);
+              console.log(`Checking "Third-party library license checked for each changed library" => ${libraryChecked}`);
+
+              if (!noLibraryChange && !libraryChecked) {
+                missing.push(
+                  'No third-party library change in this PR, or Third-party library license checked for each changed library'
+                );
+              }
+
+              if (libraryChecked && !noLibraryChange) {
+                const sectionMatch = body.match(
+                  /Library check summary screenshot:\s*([\s\S]*?)(?=\n\s*[-*]\s*\[[ xX]\]|\n#{1,6}\s|$)/i
+                );
+                const section = sectionMatch
+                  ? sectionMatch[1].replace(/<!--[\s\S]*?-->/g, '')
+                  : '';
+
+                const hasScreenshot =
+                  /!\[[^\]]*]\(\s*(?:https?:\/\/|\/)[^)\s]+/i.test(section) ||
+                  /<img\b[^>]*\bsrc\s*=\s*["'][^"']+/i.test(section) ||
+                  /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+                console.log(
+                  `Checking "Library check summary screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+                );
+
+                if (!sectionMatch || !hasScreenshot) {
+                  missing.push('Library check summary screenshot');
+                }
+              }
+            }
+
+            // release/*: the Summary by severity screenshot itself is mandatory.
+            // The attachment is checked under "Summary by severity screenshot:".
+            if (targetBranch.startsWith('release/')) {
+              const sectionMatch = body.match(
+                /Summary by severity screenshot:\s*([\s\S]*?)(?=\n\s*[-*]\s*\[[ xX]\]|\n#{1,6}\s|$)/i
+              );
+              const section = sectionMatch
+                ? sectionMatch[1].replace(/<!--[\s\S]*?-->/g, '')
+                : '';
+
+              const hasScreenshot =
+                /!\[[^\]]*]\(\s*(?:https?:\/\/|\/)[^)\s]+/i.test(section) ||
+                /<img\b[^>]*\bsrc\s*=\s*["'][^"']+/i.test(section) ||
+                /user-attachments\/assets\/[A-Za-z0-9-]+/.test(section);
+
+              console.log(
+                `Checking "Summary by severity screenshot" => ${Boolean(sectionMatch) && hasScreenshot}`
+              );
+
+              if (!sectionMatch || !hasScreenshot) {
+                missing.push('Summary by severity screenshot');
               }
             }
 

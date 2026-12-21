@@ -31,3 +31,13 @@ Describe testing performed.
 
 - [ ] No impact to existing features
 - [ ] Backward compatibility verified
+
+### Third-party library license
+- [ ] No third-party library change in this PR
+- [ ] Third-party library license checked for each changed library
+
+Changed libraries (name, version, license):
+-
+
+Library check summary screenshot:
+<!-- Paste one screenshot of the library check summary for the third-party libraries changed in this branch -->

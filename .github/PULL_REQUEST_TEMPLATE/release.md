@@ -20,6 +20,17 @@ Describe features/fixes included in this release.
 - [ ] Database changes reviewed
 - [ ] Rollback strategy verified
 
+## Third-party library license
+
+- [ ] Third-party library license check completed on staging, including indirect dependencies
+- [ ] No open license issue blocks release branch merge
+
+Summary by severity screenshot:
+
+<!-- Paste the screenshot of the Summary by severity sheet here -->
+
+- [ ] Summary by severity reviewed by the lead
+
 ## Risk Assessment
 
 - [ ] Low
