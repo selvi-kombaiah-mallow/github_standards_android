@@ -10,7 +10,7 @@ Describe the changes made.
 - [ ] Unit tests passed
 - [ ] Code reviewed by self
 - [ ] No hardcoded credentials
-- [ ] No Sonar/Lint issues<br>Sonar/Lint screenshot (required when the box above is checked). Drag and drop the image here:
+- [ ] No Sonar/Lint issues<br><!--Sonar/Lint screenshot (required when the box above is checked). Drag and drop the image here -->
 - [ ] Screenshots attached (if UI changes)
 
 ## Testing Details
@@ -29,5 +29,4 @@ Describe testing performed.
 Changed libraries (name, version, license):
 
 
-Library check summary screenshot:
-<!-- Paste one screenshot of the library check summary for the third-party libraries changed in this branch -->
+Library check summary screenshot: <br><!-- Paste one screenshot of the library check summary for the third-party libraries changed in this branch -->
