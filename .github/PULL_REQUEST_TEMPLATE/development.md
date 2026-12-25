@@ -4,13 +4,6 @@
 
 Describe the changes made.
 
-## Type of Change
-
-- [ ] Feature
-- [ ] Bug Fix
-- [ ] Refactoring
-- [ ] Documentation
-
 ## Validation Checklist
 
 - [ ] Build successful
