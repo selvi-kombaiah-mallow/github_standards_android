@@ -29,4 +29,4 @@ Describe testing performed.
 Changed libraries (name, version, license):
 
 
-Library check summary screenshot: <br>*Paste one screenshot of the library check summary for the third-party libraries changed in this branch
+Summary by severity screenshot: <br>*Paste the screenshot of the Summary by severity sheet here
