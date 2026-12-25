@@ -24,12 +24,11 @@ Describe features/fixes included in this release.
 
 - [ ] Third-party library license check completed on staging, including indirect dependencies
 - [ ] No open license issue blocks release branch merge
-
-Summary by severity screenshot:
-
-<!-- Paste the screenshot of the Summary by severity sheet here -->
-
 - [ ] Summary by severity reviewed by the lead
+
+Summary by severity screenshot: <br>*Paste the screenshot of the Summary by severity sheet here
+
+
 
 ## Risk Assessment
 
